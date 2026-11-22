@@ -33,3 +33,13 @@ variable "gcp_github_workload_identity_pool" {
   type        = string
   description = "GCP workload identity pool that trusts GitHub Actions (created by hand, not managed by Terraform)"
 }
+
+variable "apply_principal_object_id" {
+  type        = string
+  description = "Object id of the identity that applies this Terraform (the apply identity). The plan runs with a different identity, so anything that needs the identity running Terraform must use this value instead of the current client. Set with TF_VAR_apply_principal_object_id"
+
+  validation {
+    condition     = can(regex("^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$", var.apply_principal_object_id))
+    error_message = "apply_principal_object_id must be an object id (GUID)."
+  }
+}
