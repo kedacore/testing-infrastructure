@@ -1,11 +1,3 @@
-terraform {
-  required_providers {
-    azuread = {
-      source = "hashicorp/azuread"
-    }
-  }
-}
-
 locals {
   application_name       = "${var.unique_project_name}-${var.application_purpose}"
   application_identifier = "api://${local.application_name}"
@@ -38,6 +30,12 @@ resource "azuread_application" "oauth2_api" {
   }
 
   identifier_uris = [local.application_identifier]
+
+  # The owners are managed outside Terraform: the identity that applies this configuration must own the application to be
+  # able to manage it (Application.ReadWrite.OwnedBy), and without this the plan removes it as an owner.
+  lifecycle {
+    ignore_changes = [owners]
+  }
 
   dynamic "app_role" {
     for_each = var.app_roles

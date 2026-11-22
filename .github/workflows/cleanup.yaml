@@ -1,47 +1,56 @@
 name: "Garbage Collector"
 
+# Deletes stale e2e resources. It only runs code from `main` and uses its own cloud identities, which can only list and delete
+# the services the garbage collector cleans (GCP Spanner instances; AWS aps, dynamodb, kinesis and sqs; Azure cosmos, event hubs
+# and resource deletion). They are not the Terraform identities.
+
 on:
   schedule:
     - cron: "0 */12 * * *"
   workflow_dispatch:
 
-permissions:
-  id-token: write
-  contents: read
+permissions: {}
 
 jobs:
   cleanup:
     name: "Delete Stale Cloud Resources"
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-slim
+    environment: e2e-cleanup   # scopes the secrets and the OIDC subject; no required reviewers (it runs on a schedule)
+    permissions:
+      id-token: write
+      contents: read
     env:
       MAX_AGE_HOURS: "12"
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
       - name: Log into Azure using OIDC
-        uses: azure/login@v3
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          client-id: ${{ secrets.AZURE_CLEANUP_CLIENT_ID }}
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Log into AWS using OIDC
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          role-to-assume: ${{ secrets.AWS_CLEANUP_ROLE_TO_ASSUME }}
           aws-region: eu-west-2
 
       - name: Log into GCP using OIDC
         id: gcp-auth
-        uses: google-github-actions/auth@v3
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          service_account: ${{ secrets.GCP_CLEANUP_SERVICE_ACCOUNT }}
 
       - name: Setup Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: garbage-collector/go.mod
 
