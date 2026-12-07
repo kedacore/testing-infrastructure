@@ -26,3 +26,7 @@ output "workload_external_id_value" {
   value     = local.workload_external_id_value
   sensitive = true
 }
+
+output "rds_iam_role_arn" {
+  value = aws_iam_role.rds_iam_role.arn
+}

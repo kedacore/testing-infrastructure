@@ -4,6 +4,7 @@ locals {
   workload1_role_name        = "keda-workload-1"
   workload2_role_name        = "keda-workload-2"
   workload_external_id_name  = "keda-workload-external-id"
+  rds_iam_role_name          = "keda-rds-iam"
   workload_external_id_value = "keda-e2e-external-id-test"
   keda_clusters_trusted_relations = jsonencode(
     [for index, provider in aws_iam_openid_connect_provider.oidc_providers :
@@ -247,4 +248,41 @@ EOF
 resource "aws_iam_role_policy_attachment" "workload_external_id_role_assignement" {
   role       = aws_iam_role.workload_external_id_role.name
   policy_arn = aws_iam_policy.workload_external_id_policy.arn
+}
+
+// Role that KEDA assumes (with its web identity) in the PostgreSQL RDS IAM authentication e2e test. It can only log in
+// as the test's IAM database user, and KEDA's own role cannot, so the test covers `roleArn` on the TriggerAuthentication.
+resource "aws_iam_role" "rds_iam_role" {
+  name = local.rds_iam_role_name
+  tags = var.tags
+
+  assume_role_policy = <<EOF
+{
+  "Version": "2012-10-17",
+  "Statement": ${local.keda_clusters_trusted_relations}
+}
+EOF
+}
+
+resource "aws_iam_policy" "rds_iam_role_policy" {
+  name = "e2e-test-rds-iam-policy"
+  tags = var.tags
+
+  policy = <<EOF
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": "rds-db:connect",
+            "Resource": "${var.rds_iam_user_connect_arn}"
+        }
+    ]
+}
+EOF
+}
+
+resource "aws_iam_role_policy_attachment" "rds_iam_role_assignement" {
+  role       = aws_iam_role.rds_iam_role.name
+  policy_arn = aws_iam_policy.rds_iam_role_policy.arn
 }
