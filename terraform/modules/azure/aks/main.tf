@@ -59,6 +59,27 @@ resource "azurerm_kubernetes_cluster" "aks" {
   }
 }
 
+## LocalDNS
+
+# From Kubernetes 1.37, AKS enables LocalDNS on node pools that do not set a profile (mode "Preferred"). Its default
+# cache serves stale answers (serveStale "Immediate", up to 1h) also for cluster.local, so after a Service is deleted
+# and recreated with the same name, a pod can still get the old ClusterIP and its connection hangs until the kernel
+# gives up (~2 min). The e2e tests recreate Services with the same name all the time, so keep LocalDNS off and resolve
+# through CoreDNS directly, as on 1.36. The azurerm provider cannot set this profile yet, hence azapi.
+resource "azapi_update_resource" "default_node_pool_localdns" {
+  type      = "Microsoft.ContainerService/managedClusters/agentPools@2025-10-01"
+  parent_id = azurerm_kubernetes_cluster.aks.id
+  name      = "default"
+
+  body = {
+    properties = {
+      localDNSProfile = {
+        mode = "Disabled"
+      }
+    }
+  }
+}
+
 ## Workload Identity Federation
 
 resource "azurerm_federated_identity_credential" "msi_federation" {
