@@ -57,6 +57,7 @@ jobs:
       - name: Run garbage collector (delete)
         env:
           AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
           GCP_PROJECT_ID: ${{ steps.gcp-auth.outputs.project_id }}
         run: go run . --dry-run=false
         working-directory: garbage-collector
