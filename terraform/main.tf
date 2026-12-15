@@ -70,9 +70,16 @@ module "gcp_iam" {
 data "aws_region" "current" {}
 data "aws_caller_identity" "current" {}
 
+module "aws_rds_postgres" {
+  source = "./modules/aws/rds-postgres"
+  tags   = local.tags
+}
+
 module "aws_iam" {
   source = "./modules/aws/iam"
   tags   = local.tags
+
+  rds_iam_user_connect_arn = module.aws_rds_postgres.iam_user_connect_arn
   identity_providers = [
     {
       role_name       = "${module.azure_aks_pr.cluster_full_name}-role"
@@ -376,7 +383,7 @@ module "github_secrets" {
       name  = "TF_AZURE_EVENTHUB_NAMESPACE"
       value = module.azure_event_hub_namespace.namespace_name
     },
-    # Remove TF_AZURE_EVENTHBUS_MANAGEMENT_CONNECTION_STRING after 
+    # Remove TF_AZURE_EVENTHBUS_MANAGEMENT_CONNECTION_STRING after
     # https://github.com/kedacore/keda/pull/5471 is merged
     {
       name  = "TF_AZURE_EVENTHBUS_MANAGEMENT_CONNECTION_STRING"
@@ -569,6 +576,30 @@ module "github_secrets" {
     {
       name  = "AZURE_SP_KEY"
       value = module.azure_e2e_identity.client_secret
+    },
+    {
+      name  = "TF_AWS_RDS_POSTGRES_HOST"
+      value = module.aws_rds_postgres.host
+    },
+    {
+      name  = "TF_AWS_RDS_POSTGRES_DB_NAME"
+      value = module.aws_rds_postgres.database_name
+    },
+    {
+      name  = "TF_AWS_RDS_POSTGRES_ADMIN_USERNAME"
+      value = module.aws_rds_postgres.admin_username
+    },
+    {
+      name  = "TF_AWS_RDS_POSTGRES_ADMIN_PASSWORD"
+      value = module.aws_rds_postgres.admin_password
+    },
+    {
+      name  = "TF_AWS_RDS_POSTGRES_IAM_USERNAME"
+      value = module.aws_rds_postgres.iam_username
+    },
+    {
+      name  = "TF_AWS_RDS_POSTGRES_IAM_ROLE"
+      value = module.aws_iam.rds_iam_role_arn
     },
   ]
 }
