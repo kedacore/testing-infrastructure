@@ -38,6 +38,7 @@
 #                    and reprovision/deregister: don't wait for running jobs
 #   RUN_TESTS=1      run ./dev.sh test after building
 #   WAIT_TIMEOUT=N   max seconds to wait for running jobs (default 3600)
+#   START_TIMEOUT=N  max seconds for a runner to reach "Listening for Jobs" (default 180)
 #   KEEP_BACKUP=0    deploy/update: remove the backups if every runner came up fine
 #   PURGE=1          deregister: also delete the runner directory
 #
@@ -77,10 +78,16 @@ IBM_REPO_DIR="${BUILD_DIR}/action-runner-image-pz"
 RUNNER_REPO_URL="https://github.com/actions/runner.git"
 ARCH="$(uname -m)"
 
+# systemd starts services with a minimal environment (no HOME), and NuGet/dotnet
+# refuse to build without it
+export HOME="${HOME:-$(getent passwd "$(id -un)" | cut -d: -f6)}"
+export DOTNET_CLI_HOME="${DOTNET_CLI_HOME:-$HOME}"
+
 FORCE="${FORCE:-0}"
 RUN_TESTS="${RUN_TESTS:-0}"
 WAIT_TIMEOUT="${WAIT_TIMEOUT:-3600}"
 KEEP_BACKUP="${KEEP_BACKUP:-1}"
+START_TIMEOUT="${START_TIMEOUT:-180}"   # seconds to wait for "Listening for Jobs"
 PURGE="${PURGE:-0}"
 
 # What a runner needs to be restored: its binaries plus the top-level files
@@ -104,6 +111,10 @@ setup_logging() {
   find "$LOG_DIR" -name '*.log' -mtime +30 -delete 2>/dev/null || true
   LOG_FILE="${LOG_DIR}/$(date +%Y%m%d-%H%M%S)-$1.log"
   exec > >(tee -a "$LOG_FILE") 2>&1
+  # Let tee flush before exiting: under systemd it is killed with the service,
+  # and the last lines would never reach the log file
+  TEE_PID=$!
+  trap 'exec 1>&- 2>&-; wait "$TEE_PID" 2>/dev/null || true' EXIT
 }
 
 # One mutating command at a time (manual runs and timers alike)
@@ -348,9 +359,10 @@ wait_until_idle() {
   done
 }
 
+# After a restart the listener can take over a minute to get its session back
 verify_started() {
   local svc="$1" since="$2"
-  for _ in $(seq 1 12); do
+  for _ in $(seq 1 $(( START_TIMEOUT / 5 ))); do
     if journalctl -u "$svc" --since "$since" --no-pager 2>/dev/null | grep -q "Listening for Jobs"; then
       return 0
     fi
@@ -617,6 +629,17 @@ cmd_status() {
       "$(systemctl is-active "$svc" 2>/dev/null || true)" "$busy" "$ghs"
   done
   echo
+  local unit result when
+  for unit in update clean; do
+    result=$(systemctl show "keda-s390x-runners-${unit}.service" -p Result --value 2>/dev/null || true)
+    when=$(systemctl show "keda-s390x-runners-${unit}.service" -p ExecMainExitTimestamp --value 2>/dev/null || true)
+    [[ -n "$when" ]] || continue
+    if [[ "$result" == "success" ]]; then
+      echo "Last ${unit}: OK (${when})"
+    else
+      echo "Last ${unit}: FAILED (${when}) -> journalctl -u keda-s390x-runners-${unit}.service"
+    fi
+  done
   df -h "$RUNNERS_ROOT" | tail -n1 | awk '{print "Disk " $6 ": " $3 " used of " $2 " (" $5 ")"}'
 }
 
@@ -831,6 +854,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
+Environment=HOME=/root
 ExecStart=${INSTALL_PATH} update
 EOF
   cat > /etc/systemd/system/keda-s390x-runners-update.timer <<EOF
@@ -852,6 +876,7 @@ After=docker.service
 
 [Service]
 Type=oneshot
+Environment=HOME=/root
 ExecStart=${INSTALL_PATH} clean
 EOF
   cat > /etc/systemd/system/keda-s390x-runners-clean.timer <<EOF
