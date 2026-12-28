@@ -23,6 +23,7 @@ resource "azurerm_key_vault" "vault" {
   soft_delete_retention_days  = 7
   purge_protection_enabled    = false
   sku_name                    = "standard"
+  rbac_authorization_enabled  = false # access is granted with the access policies below
 
   tags = var.tags
 }

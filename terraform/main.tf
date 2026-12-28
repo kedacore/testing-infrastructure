@@ -413,7 +413,7 @@ module "github_secrets" {
     TF_AZURE_KEYVAULT_URI                              = module.azure_key_vault.vault_uri
     TF_AWS_ACCESS_KEY                                  = module.aws_iam.e2e_user_access_key
     TF_AWS_SECRET_KEY                                  = module.aws_iam.e2e_user_secret_key
-    TF_AWS_REGION                                      = data.aws_region.current.name
+    TF_AWS_REGION                                      = data.aws_region.current.region
     TF_AWS_ACCOUNT_ID                                  = data.aws_caller_identity.current.account_id
     TF_AWS_KEDA_ROLE                                   = module.aws_iam.keda_role_arn
     TF_AWS_WORKLOAD1_ROLE                              = module.aws_iam.workload1_role_arn

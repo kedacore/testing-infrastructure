@@ -28,9 +28,14 @@ resource "azuread_service_principal" "e2e" {
 }
 
 resource "azuread_application_password" "e2e" {
-  application_id    = azuread_application.e2e.id
-  display_name      = "e2e-tests"
-  end_date_relative = var.secret_validity_hours
+  application_id = azuread_application.e2e.id
+  display_name   = "e2e-tests"
+  end_date       = timeadd(plantimestamp(), var.secret_validity_hours)
+
+  # The expiry is set when the secret is created; without this every plan would move it
+  lifecycle {
+    ignore_changes = [end_date]
+  }
 }
 
 resource "azurerm_role_assignment" "roles" {

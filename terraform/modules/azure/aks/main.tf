@@ -32,6 +32,11 @@ resource "azurerm_kubernetes_cluster" "aks" {
 
   monitor_metrics {}
 
+  # Node pools are managed here, not auto-provisioned
+  node_provisioning_profile {
+    mode = "Manual"
+  }
+
   default_node_pool {
     name                 = "default"
     node_count           = var.default_node_pool_count
@@ -83,13 +88,12 @@ resource "azapi_update_resource" "default_node_pool_localdns" {
 ## Workload Identity Federation
 
 resource "azurerm_federated_identity_credential" "msi_federation" {
-  count               = length(var.workload_identity_applications)
-  name                = "msi_federation-${local.cluster_full_name}-${var.workload_identity_applications[count.index].name}"
-  resource_group_name = data.azurerm_resource_group.rg.name
-  audience            = ["api://AzureADTokenExchange"]
-  issuer              = azurerm_kubernetes_cluster.aks.oidc_issuer_url
-  parent_id           = var.workload_identity_applications[count.index].id
-  subject             = "system:serviceaccount:keda:keda-operator"
+  count                     = length(var.workload_identity_applications)
+  name                      = "msi_federation-${local.cluster_full_name}-${var.workload_identity_applications[count.index].name}"
+  audience                  = ["api://AzureADTokenExchange"]
+  issuer                    = azurerm_kubernetes_cluster.aks.oidc_issuer_url
+  user_assigned_identity_id = var.workload_identity_applications[count.index].id
+  subject                   = "system:serviceaccount:keda:keda-operator"
 }
 
 ## Azure Managed prometheus
