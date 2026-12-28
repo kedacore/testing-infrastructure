@@ -379,41 +379,23 @@ module "github_secrets" {
   source     = "./modules/github/secrets"
   repository = var.repository
   secrets = {
-    TF_AZURE_EVENTHUB_NAMESPACE = module.azure_event_hub_namespace.namespace_name
     # Remove TF_AZURE_EVENTHBUS_MANAGEMENT_CONNECTION_STRING after
     # https://github.com/kedacore/keda/pull/5471 is merged
     TF_AZURE_EVENTHBUS_MANAGEMENT_CONNECTION_STRING    = module.azure_event_hub_namespace.manage_connection_string
     TF_AZURE_STORAGE_CONNECTION_STRING                 = module.azure_storage_account.connection_string
-    TF_AZURE_APP_INSIGHTS_APP_ID                       = module.azure_monitor_stack.app_id
     TF_AZURE_APP_INSIGHTS_INSTRUMENTATION_KEY          = module.azure_monitor_stack.instrumentation_key
-    TF_AZURE_APP_INSIGHTS_NAME                         = module.azure_monitor_stack.insights_name
-    TF_AZURE_MANAGED_PROMETHEUS_QUERY_ENDPOINT         = module.azure_monitor_stack.azure_monitor_prometheus_query_endpoint
-    TF_AZURE_LOG_ANALYTICS_WORKSPACE_ID                = module.azure_monitor_stack.log_analytics_workspace_id
     TF_AZURE_SERVICE_BUS_CONNECTION_STRING             = module.azure_servicebus_namespace.connection_string
     TF_AZURE_SERVICE_BUS_ALTERNATIVE_CONNECTION_STRING = module.azure_servicebus_namespace_alternative.connection_string
-    TF_AZURE_DATA_EXPLORER_DB                          = module.azure_data_explorer.database
-    TF_AZURE_DATA_EXPLORER_ENDPOINT                    = module.azure_data_explorer.endpoint
     TF_AZURE_COSMOSDB_CONNECTION_STRING                = module.azure_cosmos_db.connection_string
-    TF_AZURE_RESOURCE_GROUP                            = var.azure_resource_group_name
-    TF_AZURE_SP_APP_ID                                 = module.azure_e2e_identity.client_id
     TF_AZURE_SP_TENANT                                 = data.azurerm_client_config.current.tenant_id
     TF_AZURE_SUBSCRIPTION                              = data.azurerm_client_config.current.subscription_id
-    TF_AZURE_IDENTITY_1_APP_ID                         = module.azuread_applications.identity_1.client_id
     TF_AZURE_IDENTITY_1_APP_FULL_ID                    = module.azuread_applications.identity_1.id
-    TF_AZURE_IDENTITY_1_NAME                           = module.azuread_applications.identity_1.name
-    TF_AZURE_IDENTITY_2_APP_ID                         = module.azuread_applications.identity_2.client_id
-    TF_AZURE_POSTGRES_FQDN                             = module.azurerm_postgres_flexible_server.postgres_flex_server_fqdn
     TF_AZURE_POSTGRES_ADMIN_USERNAME                   = module.azurerm_postgres_flexible_server.admin_username
     TF_AZURE_POSTGRES_ADMIN_PASSWORD                   = module.azurerm_postgres_flexible_server.admin_password
-    TF_AZURE_POSTGRES_DB_NAME                          = module.azurerm_postgres_flexible_server.postgres_database_name
-    TF_AZURE_SQL_SERVER_FQDN                           = module.azurerm_sql_server.sql_server_fqdn
     TF_AZURE_SQL_SERVER_ADMIN_USERNAME                 = module.azurerm_sql_server.admin_username
     TF_AZURE_SQL_SERVER_ADMIN_PASSWORD                 = module.azurerm_sql_server.admin_password
-    TF_AZURE_SQL_SERVER_DB_NAME                        = module.azurerm_sql_server.sql_database_name
-    TF_AZURE_KEYVAULT_URI                              = module.azure_key_vault.vault_uri
     TF_AWS_ACCESS_KEY                                  = module.aws_iam.e2e_user_access_key
     TF_AWS_SECRET_KEY                                  = module.aws_iam.e2e_user_secret_key
-    TF_AWS_REGION                                      = data.aws_region.current.region
     TF_AWS_ACCOUNT_ID                                  = data.aws_caller_identity.current.account_id
     TF_AWS_KEDA_ROLE                                   = module.aws_iam.keda_role_arn
     TF_AWS_WORKLOAD1_ROLE                              = module.aws_iam.workload1_role_arn
@@ -421,21 +403,43 @@ module "github_secrets" {
     TF_AWS_ROLE_ARN_EXTERNAL_ID                        = module.aws_iam.workload_external_id_role_arn
     TF_AWS_EXTERNAL_ID                                 = module.aws_iam.workload_external_id_value
     TF_GCP_SA_CREDENTIALS                              = module.gcp_iam.e2e_user_credentials
-    TF_GCP_SA_EMAIL                                    = module.gcp_iam.e2e_user_email
-    TF_GCP_PROJECT_NUMBER                              = module.gcp_iam.project_number
-    TF_AZURE_RABBIT_API_APPLICATION_ID                 = module.azure_rabbitmq_app_registration.client_id
     TF_AZURE_SERVICE_BUS_EVENTGRID_CONNECTION_STRING   = module.azure_servicebus_namespace_event_grid.connection_string
-    TF_AZURE_EVENT_GRID_TOPIC_ENDPOINT                 = module.azurerm_eventgrid_topic.endpoint
     TF_AZURE_EVENT_GRID_TOPIC_KEY                      = module.azurerm_eventgrid_topic.key
-    TF_AZURE_SB_EVENT_GRID_RECEIVE_TOPIC               = module.azure_servicebus_namespace_event_grid.event_grid_receive_topic
-    TF_AZURE_MANAGED_REDIS_HOST                        = module.azure_managed_redis.hostname
     AZURE_SP_KEY                                       = module.azure_e2e_identity.client_secret
-    TF_AWS_RDS_POSTGRES_HOST                           = module.aws_rds_postgres.host
-    TF_AWS_RDS_POSTGRES_DB_NAME                        = module.aws_rds_postgres.database_name
     TF_AWS_RDS_POSTGRES_ADMIN_USERNAME                 = module.aws_rds_postgres.admin_username
     TF_AWS_RDS_POSTGRES_ADMIN_PASSWORD                 = module.aws_rds_postgres.admin_password
-    TF_AWS_RDS_POSTGRES_IAM_USERNAME                   = module.aws_rds_postgres.iam_username
     TF_AWS_RDS_POSTGRES_IAM_ROLE                       = module.aws_iam.rds_iam_role_arn
+    TF_AZURE_MANAGED_PROMETHEUS_QUERY_ENDPOINT         = module.azure_monitor_stack.azure_monitor_prometheus_query_endpoint
+    TF_AZURE_DATA_EXPLORER_ENDPOINT                    = module.azure_data_explorer.endpoint
+    TF_AZURE_POSTGRES_FQDN                             = module.azurerm_postgres_flexible_server.postgres_flex_server_fqdn
+    TF_AZURE_SQL_SERVER_FQDN                           = module.azurerm_sql_server.sql_server_fqdn
+    TF_AZURE_KEYVAULT_URI                              = module.azure_key_vault.vault_uri
+    TF_GCP_SA_EMAIL                                    = module.gcp_iam.e2e_user_email
+    TF_GCP_PROJECT_NUMBER                              = module.gcp_iam.project_number
+    TF_AZURE_EVENT_GRID_TOPIC_ENDPOINT                 = module.azurerm_eventgrid_topic.endpoint
+    TF_AZURE_MANAGED_REDIS_HOST                        = module.azure_managed_redis.hostname
+    TF_AWS_RDS_POSTGRES_HOST                           = module.aws_rds_postgres.host
+  }
+  # Not sensitive: stored as variables, which do not count towards the limit of 100 secrets per repository.
+  # Variables are not masked in the logs, so hosts, endpoints and anything identifying the cloud accounts stay as secrets.
+  variables = {
+    TF_AZURE_EVENTHUB_NAMESPACE          = module.azure_event_hub_namespace.namespace_name
+    TF_AZURE_APP_INSIGHTS_APP_ID         = module.azure_monitor_stack.app_id
+    TF_AZURE_APP_INSIGHTS_NAME           = module.azure_monitor_stack.insights_name
+    TF_AZURE_LOG_ANALYTICS_WORKSPACE_ID  = module.azure_monitor_stack.log_analytics_workspace_id
+    TF_AZURE_DATA_EXPLORER_DB            = module.azure_data_explorer.database
+    TF_AZURE_RESOURCE_GROUP              = var.azure_resource_group_name
+    TF_AZURE_SP_APP_ID                   = module.azure_e2e_identity.client_id
+    TF_AZURE_IDENTITY_1_APP_ID           = module.azuread_applications.identity_1.client_id
+    TF_AZURE_IDENTITY_1_NAME             = module.azuread_applications.identity_1.name
+    TF_AZURE_IDENTITY_2_APP_ID           = module.azuread_applications.identity_2.client_id
+    TF_AZURE_POSTGRES_DB_NAME            = module.azurerm_postgres_flexible_server.postgres_database_name
+    TF_AZURE_SQL_SERVER_DB_NAME          = module.azurerm_sql_server.sql_database_name
+    TF_AWS_REGION                        = data.aws_region.current.region
+    TF_AZURE_RABBIT_API_APPLICATION_ID   = module.azure_rabbitmq_app_registration.client_id
+    TF_AZURE_SB_EVENT_GRID_RECEIVE_TOPIC = module.azure_servicebus_namespace_event_grid.event_grid_receive_topic
+    TF_AWS_RDS_POSTGRES_DB_NAME          = module.aws_rds_postgres.database_name
+    TF_AWS_RDS_POSTGRES_IAM_USERNAME     = module.aws_rds_postgres.iam_username
   }
 }
 

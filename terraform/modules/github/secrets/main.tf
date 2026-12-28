@@ -8,3 +8,10 @@ resource "github_actions_secret" "secrets" {
   secret_name = each.key
   value       = each.value
 }
+
+resource "github_actions_variable" "variables" {
+  for_each      = var.variables
+  repository    = data.github_repository.repo.name
+  variable_name = each.key
+  value         = each.value
+}
