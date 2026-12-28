@@ -65,6 +65,7 @@ jobs:
           repositories: keda,testing-infrastructure   # only the ones Terraform reads
           permission-metadata: read
           permission-secrets: read
+          permission-actions-variables: read
 
       - name: Log into Azure (plan identity, read-only)
         uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
@@ -174,6 +175,7 @@ jobs:
           repositories: keda,testing-infrastructure   # only the ones Terraform writes to
           permission-metadata: read
           permission-secrets: write
+          permission-actions-variables: write
 
       - name: Log into Azure (apply identity)
         uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
