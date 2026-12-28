@@ -3,8 +3,8 @@ data "github_repository" "repo" {
 }
 
 resource "github_actions_secret" "secrets" {
-  repository      = data.github_repository.repo.name
-  secret_name     = var.secrets[count.index].name
-  plaintext_value = var.secrets[count.index].value
-  count           = length(var.secrets)
+  for_each    = var.secrets
+  repository  = data.github_repository.repo.name
+  secret_name = each.key
+  value       = each.value
 }

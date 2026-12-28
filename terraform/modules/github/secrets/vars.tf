@@ -1,6 +1,6 @@
 variable "secrets" {
-  type        = list(any)
-  description = "Collection of secrets (key-value) to be created in GH"
+  type        = map(string)
+  description = "Secrets to create in GH, as a map of secret name to value"
 }
 
 variable "repository" {
