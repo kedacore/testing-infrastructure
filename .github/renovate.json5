@@ -4,6 +4,8 @@
   extends: [
     // Includes pinning GitHub Actions and Docker images by digest.
     "config:best-practices",
+    // Keep the full version (v1.2.3) next to the digest: major tags move and zizmor flags the mismatch.
+    "helpers:pinGitHubActionDigestsToSemver",
     "schedule:weekly",
     ":gitSignOff", // this repository requires DCO sign-off
     ":prHourlyLimitNone",
