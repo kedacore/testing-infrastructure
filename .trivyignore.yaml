@@ -26,3 +26,8 @@ misconfigurations:
     paths:
       - modules/azure/storage-account/main.tf
     statement: The storage account only holds test data and is reached from GitHub-hosted runners and from the e2e clusters (dynamic addresses).
+
+  - id: AWS-0180
+    paths:
+      - modules/aws/rds-postgres/main.tf
+    statement: The short-lived PostgreSQL e2e test instance needs public access because test clusters connect from dynamic egress IPs; it contains no production data.
