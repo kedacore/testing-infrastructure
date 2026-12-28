@@ -4,6 +4,8 @@
   extends: [
     // Includes pinning GitHub Actions and Docker images by digest.
     "config:best-practices",
+    // Keep the full version (v1.2.3) next to the digest: major tags move and zizmor flags the mismatch.
+    "helpers:pinGitHubActionDigestsToSemver",
     "schedule:weekly",
     ":gitSignOff", // this repository requires DCO sign-off
     ":prHourlyLimitNone",
@@ -15,8 +17,6 @@
   // Security fixes are not delayed (vulnerabilityAlerts has no minimumReleaseAge).
   minimumReleaseAge: "3 days",
   osvVulnerabilityAlerts: true,
-  // Keep .terraform.lock.hcl in sync with the provider versions.
-  postUpdateOptions: ["terraformUpdateLock"],
   packageRules: [
     // Registries rarely expose a release timestamp for a tag; fail open for docker only.
     {
