@@ -8,11 +8,11 @@ terraform {
     }
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "=4.81.0"
+      version = "=5.16.0"
     }
     kubectl = {
       source  = "alekc/kubectl"
-      version = "2.1.3"
+      version = "3.0.4"
     }
   }
 }

@@ -27,10 +27,25 @@ resource "azuread_service_principal" "e2e" {
   }
 }
 
+# The first plan after the rotation period has passed replaces this, and with it the client secret. The scheduled deploy
+# runs weekly, but its apply still needs a maintainer approval.
+resource "time_rotating" "e2e_secret" {
+  rotation_months = var.secret_rotation_months
+}
+
 resource "azuread_application_password" "e2e" {
-  application_id    = azuread_application.e2e.id
-  display_name      = "e2e-tests"
-  end_date_relative = var.secret_validity_hours
+  application_id = azuread_application.e2e.id
+  display_name   = "e2e-tests"
+  end_date       = timeadd(time_rotating.e2e_secret.rfc3339, var.secret_validity_hours)
+
+  rotate_when_changed = {
+    rotation = time_rotating.e2e_secret.id
+  }
+
+  # Keep the old secret until the new one exists
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "azurerm_role_assignment" "roles" {
