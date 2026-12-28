@@ -20,6 +20,12 @@ variable "roles" {
 
 variable "secret_validity_hours" {
   type        = string
-  description = "Validity of the client secret, in hours (Go duration, for example 17520h = 2 years). Rotate it with `terraform taint`."
-  default     = "17520h"
+  description = "Validity of the client secret, in hours (Go duration). It must be well above the rotation period, which leaves time to approve the apply."
+  default     = "4380h" # 6 months
+}
+
+variable "secret_rotation_months" {
+  type        = number
+  description = "How often the client secret is rotated, in months"
+  default     = 3
 }
