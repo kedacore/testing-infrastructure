@@ -17,8 +17,6 @@
   // Security fixes are not delayed (vulnerabilityAlerts has no minimumReleaseAge).
   minimumReleaseAge: "3 days",
   osvVulnerabilityAlerts: true,
-  // Keep .terraform.lock.hcl in sync with the provider versions.
-  postUpdateOptions: ["terraformUpdateLock"],
   packageRules: [
     // Registries rarely expose a release timestamp for a tag; fail open for docker only.
     {
