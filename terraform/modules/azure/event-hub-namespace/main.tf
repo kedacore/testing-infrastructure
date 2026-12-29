@@ -20,16 +20,6 @@ resource "azurerm_eventhub_namespace" "ehub_namespace" {
   tags = var.tags
 }
 
-resource "azurerm_eventhub_namespace_authorization_rule" "manage_connection" {
-  name                = "e2e-test"
-  namespace_name      = azurerm_eventhub_namespace.ehub_namespace.name
-  resource_group_name = data.azurerm_resource_group.rg.name
-
-  listen = true
-  send   = true
-  manage = true
-}
-
 resource "azurerm_role_assignment" "roles" {
   count                = length(var.event_hub_admin_identities)
   scope                = azurerm_eventhub_namespace.ehub_namespace.id

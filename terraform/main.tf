@@ -379,9 +379,6 @@ module "github_secrets" {
   source     = "./modules/github/secrets"
   repository = var.repository
   secrets = {
-    # Remove TF_AZURE_EVENTHBUS_MANAGEMENT_CONNECTION_STRING after
-    # https://github.com/kedacore/keda/pull/5471 is merged
-    TF_AZURE_EVENTHBUS_MANAGEMENT_CONNECTION_STRING    = module.azure_event_hub_namespace.manage_connection_string
     TF_AZURE_STORAGE_CONNECTION_STRING                 = module.azure_storage_account.connection_string
     TF_AZURE_APP_INSIGHTS_INSTRUMENTATION_KEY          = module.azure_monitor_stack.instrumentation_key
     TF_AZURE_SERVICE_BUS_CONNECTION_STRING             = module.azure_servicebus_namespace.connection_string
